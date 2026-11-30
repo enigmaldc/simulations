@@ -1,5 +1,5 @@
-import {compile, atTime, sampleTrace, TAU} from './model.mjs';
-import {buildMath,updateMath} from './maths-view.mjs';
+import {compile, atTime, sampleTrace, TAU} from './model.mjs?v=20261130-noise';
+import {buildMath,updateMath} from './maths-view.mjs?v=20261130-noise';
 import {DEFAULT_VIEW,projectBloch} from './view.mjs';
 const $ = id => document.getElementById(id);
 const colors = ['#237f70','#467fbc','#ad6b31'];
@@ -8,6 +8,7 @@ let {yaw,pitch}=DEFAULT_VIEW;
 let drag=null, trace=[];
 const chartCache=document.createElement('canvas');
 let chartDirty=true, math;
+const noiseSettings={enabled:false,relaxation:true,dephasing:true,depolarization:false,t1:500,tphi:300,tdep:500};
 const pulse = (angle=180,phase=0,duration=40,axis='xy') => ({angle,phase,duration,axis,shape:'square'});
 const examples = {
   inversion: {detuning:0,pulses:[pulse()]},
@@ -31,10 +32,12 @@ function startPlayback(fromStart=false){
 }
 function rebuild() {
   stop(); time=0;
+  config.noise={enabled:noiseSettings.enabled,t1:noiseSettings.relaxation?noiseSettings.t1:null,tphi:noiseSettings.dephasing?noiseSettings.tphi:null,tdep:noiseSettings.depolarization?noiseSettings.tdep:null};
   try {run=compile(config);$('error').hidden=true;}
   catch(e){$('error').textContent=e.message;$('error').hidden=false;return;}
   chartDirty=true;
   trace=sampleTrace(run);
+  syncNoiseControls();
   $('scrub').max=run.duration||1;$('scrub').disabled=!run.duration;
   $('pulse-count').textContent=`${config.pulses.length} / 32`;
   for(const id of ['add-pi','add-half','add-wait'])$(id).disabled=config.pulses.length>=32;
@@ -138,18 +141,41 @@ function drawChart(){
 }
 function render(){
   if(!run)return;
-  const state=atTime(run,time),r=state.r,p0=Math.max(0,Math.min(1,(1+r[2])/2)),theta=Math.acos(Math.max(-1,Math.min(1,r[2])))*180/Math.PI;
+  const state=atTime(run,time),r=state.r,p0=Math.max(0,Math.min(1,(1+r[2])/2)),length=Math.hypot(...r),theta=length>1e-9?Math.acos(Math.max(-1,Math.min(1,r[2]/length)))*180/Math.PI:0;
   const phi=(Math.atan2(r[1],r[0])*180/Math.PI+360)%360;
   $('p0').textContent=`${(p0*100).toFixed(1)} %`;$('p1').textContent=`${((1-p0)*100).toFixed(1)} %`;
   $('p0-bar').style.width=`${p0*100}%`;$('p1-bar').style.width=`${(1-p0)*100}%`;
   $('vector').textContent=r.map(v=>(Math.abs(v)<.0005?0:v).toFixed(3)).join(', ');
-  $('angles').textContent=`θ = ${theta.toFixed(1)}° · φ ${Math.hypot(r[0],r[1])<1e-7?'am Pol unbestimmt':`= ${phi.toFixed(1)}°`}`;
+  $('angles').textContent=`${length<1e-9?'Richtung im Mittelpunkt unbestimmt':`θ = ${theta.toFixed(1)}° · φ ${Math.hypot(r[0],r[1])<1e-7?'am Pol unbestimmt':`= ${phi.toFixed(1)}°`}`} · |r| = ${length.toFixed(3)} · Reinheit = ${((1+length*length)/2).toFixed(3)}`;
   $('time').textContent=`${time.toFixed(1)} / ${run.duration} ns`;$('scrub').value=time;
   $('active').textContent=!run.duration?'Keine Pulse':time>=run.duration?'Folge abgeschlossen':`${state.index+1}. ${title(config.pulses[state.index])}`;
   highlight();drawSphere(r);drawChart();
   if(math)updateMath(run,math,time);
 }
 for(const id of ['theta','phi'])$(id).oninput=()=>{config[id]=+$(id).value;rebuild();};
+function syncNoiseControls(){
+  $('noise-enabled').checked=noiseSettings.enabled;
+  $('noise-enabled-settings').checked=noiseSettings.enabled;
+  for(const [key,channel]of [['t1','relaxation'],['tphi','dephasing'],['tdep','depolarization']]){
+    $(`noise-${channel}`).checked=noiseSettings[channel];
+    $(`noise-${key}`).value=noiseSettings[key];$(`noise-${key}`).disabled=!noiseSettings.enabled||!noiseSettings[channel];
+  }
+  $('noise-status').textContent=run.noise?'Rauschen an · gemittelter Zustand':'Rauschen aus';
+  $('noise-t2').textContent=run.noise?`Effektive Kohärenzzeit T₂ = ${(1/run.noise.transverse).toFixed(1)} ns. Rauschen wirkt während Pulsen und Wartezeiten.`:'Ohne aktive Rauschkanäle bleibt die Entwicklung ideal.';
+}
+$('noise-enabled').onchange=()=>{noiseSettings.enabled=$('noise-enabled').checked;rebuild();};
+$('noise-enabled-settings').onchange=()=>{noiseSettings.enabled=$('noise-enabled-settings').checked;rebuild();};
+for(const channel of ['relaxation','dephasing','depolarization'])$(`noise-${channel}`).onchange=()=>{noiseSettings[channel]=$(`noise-${channel}`).checked;rebuild();};
+for(const key of ['t1','tphi','tdep'])$(`noise-${key}`).onchange=()=>{
+  const el=$(`noise-${key}`);if(!el.checkValidity()){el.reportValidity();el.value=noiseSettings[key];return;}noiseSettings[key]=+el.value;rebuild();
+};
+$('noise-demo').onclick=()=>{
+  const type=$('noise-example').value;
+  noiseSettings.enabled=true;noiseSettings.relaxation=type==='relaxation';noiseSettings.dephasing=type==='dephasing';noiseSettings.depolarization=type==='depolarization';
+  noiseSettings.t1=500;noiseSettings.tphi=300;noiseSettings.tdep=500;
+  config={theta:type==='relaxation'?180:type==='dephasing'?90:0,phi:0,detuning:0,pulses:[pulse(0,0,1000,'wait')]};
+  $('theta').value=config.theta;$('phi').value=0;$('detuning').value=0;$('speed').value='4';rebuild();renderPulses();$('sphere').scrollIntoView({block:'center'});
+};
 $('detuning').onchange=()=>{if(!$('detuning').checkValidity()){$('detuning').reportValidity();$('detuning').value=config.detuning;return;}config.detuning=+$('detuning').value;rebuild();};
 $('states').onclick=e=>{const b=e.target.closest('button');if(!b)return;config.theta=+b.dataset.theta;config.phi=+b.dataset.phi;$('theta').value=config.theta;$('phi').value=config.phi;rebuild();};
 $('load-example').onclick=()=>{
@@ -173,8 +199,8 @@ $('sphere').onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.009;pitc
 $('sphere').onlostpointercapture=()=>{drag=null;};
 $('sphere').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();yaw+=(e.key==='ArrowLeft'?-.1:e.key==='ArrowRight'?.1:0);pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0)));render();};
 $('export').onclick=()=>{
-  const rows=['# Bloch-Pulslabor; t in ns; Omega in MHz; rotating frame',`# theta_deg=${config.theta}; phi_deg=${config.phi}; detuning_MHz=${config.detuning}`,...config.pulses.map((p,i)=>`# pulse_${i+1}: axis=${p.axis}; angle_deg=${p.angle}; phase_deg=${p.phase}; duration_ns=${p.duration}; shape=${p.shape}`),'t_ns,x,y,z,P0,P1,pulse,Omega_MHz'];
-  for(const s of trace){const a=atTime(run,s.t),[x,y,z]=a.r;rows.push([s.t,x,y,z,(1+z)/2,(1-z)/2,a.index+1,a.drive*1000/TAU].join(','));}
+  const rows=['# Bloch-Pulslabor; t in ns; Omega in MHz; rotating frame',`# theta_deg=${config.theta}; phi_deg=${config.phi}; detuning_MHz=${config.detuning}`,`# noise_enabled=${!!run.noise}; T1_ns=${config.noise.t1??'off'}; Tphi_ns=${config.noise.tphi??'off'}; Tdep_ns=${config.noise.tdep??'off'}; ensemble_average=true`,...config.pulses.map((p,i)=>`# pulse_${i+1}: axis=${p.axis}; angle_deg=${p.angle}; phase_deg=${p.phase}; duration_ns=${p.duration}; shape=${p.shape}`),'t_ns,x,y,z,P0,P1,pulse,Omega_MHz,bloch_radius,purity'];
+  for(const s of trace){const a=atTime(run,s.t),[x,y,z]=a.r,length=Math.hypot(x,y,z);rows.push([s.t,x,y,z,(1+z)/2,(1-z)/2,a.index+1,a.drive*1000/TAU,length,(1+length*length)/2].join(','));}
   const url=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='bloch-pulsfolge.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 new ResizeObserver(()=>render()).observe($('sphere'));

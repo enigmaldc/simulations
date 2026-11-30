@@ -122,14 +122,14 @@ Abspielen, Pause, Zeitschieber und Sprung zum nächsten Pulsende zeigen die
 kontinuierliche Entwicklung; Diagramm und CSV enthalten Bloch-Komponenten,
 Messwahrscheinlichkeiten und Pulsamplitude. Vorgaben: Inversion,
 Superposition, Ramsey, Spin-Echo und vier π/2-Pulse. Änderungen setzen die
-Zeit auf null. Die Simulation enthält keine Dekohärenz oder Relaxation;
-globale Phase ist auf der Bloch-Kugel nicht sichtbar. Das Modell und seine
+Zeit auf null. Standardmässig ist Rauschen ausgeschaltet; optional stehen Relaxation (T₁), reine Dephasierung (Tφ) und Depolarisierung (Tdep) zur Verfügung.
+Globale Phase ist auf der Bloch-Kugel nicht sichtbar. Das Modell und seine
 Einheiten werden auf der Seite erläutert.
 
 Physiktests (Node.js, ohne Installation):
 
 ```powershell
-node --test physics/bloch/model.test.mjs physics/bloch/quantum.test.mjs physics/bloch/view.test.mjs
+node --test physics/bloch/model.test.mjs physics/bloch/quantum.test.mjs physics/bloch/view.test.mjs physics/bloch/noise.test.mjs
 ```
 
 Das Bloch-Pulslabor zeigt zudem einen mathematischen Rechenweg: komplexe
@@ -138,6 +138,15 @@ Zwischenzustände und Messwahrscheinlichkeiten. Der aktuelle Zustandsvektor
 folgt der Animation und dem Zeitschieber. Globale Phase bleibt in den
 Amplituden erhalten. Bei geformten, verstimmten Pulsen wird die Matrix aus
 denselben Zeitschritten wie die Kugelbewegung aufgebaut.
+
+Das Rauschmodell zeigt den gemittelten Zustand als Bloch-Vektor im Inneren
+der Kugel. Die Dichtematrix ersetzt bei aktivem Rauschen den reinen
+Zustandsvektor im Rechenweg. Noise-Kanäle wirken auch während Pulsen;
+symmetrische Aufteilung kombiniert exakte Dämpfung mit Rotation. T₂ wird
+aus den Kanalraten berechnet. Der CSV-Export enthält Rauschparameter,
+Bloch-Radius und Reinheit. Vorgegebene Rauschexperimente zeigen Relaxation,
+Kohärenzverlust und Depolarisierung. Es wird kein einzelner stochastischer
+Quantenverlauf simuliert.
 
 ## KSHBot-Labor
 
