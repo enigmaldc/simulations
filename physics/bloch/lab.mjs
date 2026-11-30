@@ -1,9 +1,11 @@
 import {compile, atTime, sampleTrace, TAU} from './model.mjs';
 import {buildMath,updateMath} from './maths-view.mjs';
+import {DEFAULT_VIEW,projectBloch} from './view.mjs';
 const $ = id => document.getElementById(id);
 const colors = ['#237f70','#467fbc','#ad6b31'];
 let config = {theta:0,phi:0,detuning:0,pulses:[]}, run, time=0, playing=false, lastFrame=0;
-let yaw=-0.65, pitch=0.30, drag=null, trace=[];
+let {yaw,pitch}=DEFAULT_VIEW;
+let drag=null, trace=[];
 const chartCache=document.createElement('canvas');
 let chartDirty=true, math;
 const pulse = (angle=180,phase=0,duration=40,axis='xy') => ({angle,phase,duration,axis,shape:'square'});
@@ -79,9 +81,9 @@ function canvasContext(id) {
 }
 function drawSphere(r) {
   const {ctx,w,h}=canvasContext('sphere'), scale=Math.min(w*.33,h*.36), cx=w/2,cy=h/2;
-  const project=([x,y,z])=>{
-    const a=x*Math.cos(yaw)-y*Math.sin(yaw), b=x*Math.sin(yaw)+y*Math.cos(yaw);
-    return [cx+scale*a,cy-scale*(z*Math.cos(pitch)-b*Math.sin(pitch)),b*Math.cos(pitch)+z*Math.sin(pitch)];
+  const project=r=>{
+    const [right,up,depth]=projectBloch(r,yaw,pitch);
+    return [cx+scale*right,cy-scale*up,depth];
   };
   const path=(points,color,width=1,dash=[])=>{ctx.beginPath();points.forEach((p,i)=>{const q=project(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);};
   const glow=ctx.createRadialGradient(cx-scale*.3,cy-scale*.3,0,cx,cy,scale);
@@ -95,8 +97,11 @@ function drawSphere(r) {
   }
   for(let a=0;a<Math.PI;a+=Math.PI/4){const pts=Array.from({length:121},(_,i)=>[Math.sin(TAU*i/120)*Math.cos(a),Math.sin(TAU*i/120)*Math.sin(a),Math.cos(TAU*i/120)]);path(pts,'#c7d6c580',.8);}
   [[1,0,0],[0,1,0],[0,0,1]].forEach((v,i)=>{
-    path([v.map(x=>-1.12*x),v.map(x=>1.18*x)],'#8ea494',1,[4,4]);
-    const q=project(v.map(x=>x*1.29));ctx.fillStyle='#526d61';ctx.font='14px Segoe UI';ctx.textAlign='center';ctx.fillText(['x · |+⟩','y · |+i⟩','z · |0⟩'][i],q[0],q[1]+5);
+    path([v.map(x=>-1.12*x),[0,0,0]],'#8ea494',1,[4,4]);
+    path([[0,0,0],v.map(x=>1.18*x)],'#6b8977',1.4);
+    const tip=project(v.map(x=>1.18*x)),a=Math.atan2(tip[1]-cy,tip[0]-cx);
+    ctx.beginPath();ctx.moveTo(tip[0],tip[1]);ctx.lineTo(tip[0]-8*Math.cos(a-.4),tip[1]-8*Math.sin(a-.4));ctx.lineTo(tip[0]-8*Math.cos(a+.4),tip[1]-8*Math.sin(a+.4));ctx.closePath();ctx.fillStyle='#6b8977';ctx.fill();
+    const q=project(v.map(x=>x*1.29));ctx.fillStyle='#526d61';ctx.font='14px Segoe UI';ctx.textAlign='center';ctx.fillText(['+x · |+⟩','+y · |+i⟩','+z · |0⟩'][i],q[0],q[1]+5);
   });
   const south=project([0,0,-1.2]);ctx.fillText('|1⟩',south[0],south[1]+8);
   // Future path is faint; elapsed trajectory is green.
@@ -162,7 +167,7 @@ $('scrub').oninput=()=>{stop();time=+$('scrub').value;render();};
 function chartSeek(e){const rect=$('chart').getBoundingClientRect();time=Math.max(0,Math.min(run.duration,(e.clientX-rect.left-45)/(rect.width-90)*run.duration));stop();render();}
 $('chart').onpointerdown=e=>{$('chart').setPointerCapture(e.pointerId);chartSeek(e);};
 $('chart').onpointermove=e=>{if($('chart').hasPointerCapture(e.pointerId))chartSeek(e);};
-$('camera-reset').onclick=()=>{yaw=-.65;pitch=.30;render();};
+$('camera-reset').onclick=()=>{({yaw,pitch}=DEFAULT_VIEW);render();};
 $('sphere').onpointerdown=e=>{drag=[e.clientX,e.clientY];$('sphere').setPointerCapture(e.pointerId);};
 $('sphere').onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.009;pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];render();};
 $('sphere').onlostpointercapture=()=>{drag=null;};
