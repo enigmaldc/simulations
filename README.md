@@ -12,6 +12,7 @@ Eine wachsende Sammlung interaktiver Simulationen für den Unterricht.
 - Rollen auf der schiefen Ebene: https://enigmaldc.github.io/simulations/physics/rolling/
 - KSHBot · PID- und LQR-Labor: https://enigmaldc.github.io/simulations/physics/kshbot/
 - Bloch-Kugel · Qubit-Pulslabor: https://enigmaldc.github.io/simulations/physics/bloch/
+- Verschränkungs-Labor · Zwei Qubits: https://enigmaldc.github.io/simulations/physics/entanglement/
 
 Benötigt wird ein aktueller Browser. Einzelne 3D-Experimente verwenden WebGL 2. Konten und
 Installationen sind nicht nötig. Die Physik wird im Browser berechnet; es gibt
@@ -29,6 +30,7 @@ physics/
   rolling/index.html       # Rollen auf der schiefen Ebene
   kshbot/index.html        # LQR-Regelung eines Balanceroboters
   bloch/index.html         # Qubit-Zustände, Pulsfolgen und Bloch-Kugel
+  entanglement/index.html  # Bell-Zustand, CNOT und Messkorrelationen
 mathematics/               # Für spätere Mathematik-Experimente anlegen
 ```
 
@@ -142,3 +144,27 @@ denselben Zeitschritten wie die Kugelbewegung aufgebaut.
 Das KSHBot-Labor enthält das bereitgestellte Gehäusemodell, schematische Zusatzbauteile und eine nichtlineare Längsdynamik. Die vier Rückführverstärkungen entsprechen den Parametern KTH, KOM, KX und KV. Massenverteilung und Trägheit sind veränderbare Schätzungen; die Simulation ist nicht am echten Roboter validiert. Three.js und das STL sind vollständig in der HTML-Datei enthalten.
 
 Im KSHBot-Labor ist die Regelung zwischen LQR und Winkel-PID umschaltbar. PID bietet Kp/Ki/Kd und Sollwinkel sowie die Firmwarevarianten LSM6DSO (gefiltertes Gyro-D) und MPU6050 (PID_v1). Beim Wechsel werden Zustand, I-Speicher und Aufzeichnung zurückgesetzt. Die CSV-Datei enthält beide Parametersätze, Regler, PID-Variante und Modellwerte.
+
+## Verschränkungs-Labor · Zwei Qubits
+
+Das eigenständige Labor führt vom Produktzustand |00⟩ über eine Superposition
+zum Bell-Zustand (|00⟩ + |11⟩)/√2. Schrittwahl, Wiedergabe und Zeitschieber
+synchronisieren komplexe Amplituden, Messwahrscheinlichkeiten, lokale
+Bloch-Vektoren und die Concurrence des reinen gemeinsamen Zustands.
+
+In der X- oder Z-Basis lassen sich einzelne Messungen und 1.000 unabhängige
+Versuche ausführen. Eine neue Präparation vor jedem Versuch ist ausdrücklich
+angegeben. Am Endpunkt ist ein Vergleich mit der klassischen Mischung aus
+|00⟩ und |11⟩ möglich. Die Erklärung unterscheidet diese Mischung von der
+kohärenten Superposition und von einem vollständigen Bell-Test.
+
+Die Zwischenwerte zeigen einen möglichen idealen kontinuierlichen Weg,
+keine zeitlich kalibrierte Hardware-Pulsfolge. Die exakten Endpunkte sind
+die Ergebnisse von H und CNOT für den gewählten Eingang |00⟩. Die Simulation
+läuft ohne externe Bibliotheken, Konten oder Build-Schritt.
+
+Physiktests (Node.js, ohne Installation):
+
+```powershell
+node --test physics/entanglement/model.test.cjs
+```

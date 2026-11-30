@@ -7,7 +7,33 @@
     "description": "Initialisiere ein Qubit, kombiniere π- und π/2-Pulse und verfolge die Zeitentwicklung auf der Bloch-Kugel. Entdecke Superposition, Ramsey-Interferenz und Spin-Echo.",
     "path": "physics/bloch/",
     "icon": "bloch",
-    "tags": ["Qubit", "Bloch-Kugel", "Pulse", "Quantenmechanik", "Superposition", "Ramsey", "Spin-Echo"]
+    "tags": [
+      "Qubit",
+      "Bloch-Kugel",
+      "Pulse",
+      "Quantenmechanik",
+      "Superposition",
+      "Ramsey",
+      "Spin-Echo"
+    ]
+  },
+  {
+    "id": "entanglement",
+    "title": "Verschränkungs-Labor · Zwei Qubits",
+    "subject": "Physik",
+    "topic": "Quantenmechanik",
+    "description": "Erzeuge Schritt für Schritt einen Bell-Zustand mit Hadamard und CNOT. Vergleiche lokale Bloch-Vektoren, Messungen in der X- und Z-Basis und eine klassische Mischung.",
+    "path": "physics/entanglement/",
+    "icon": "generic",
+    "tags": [
+      "Verschränkung",
+      "Bell-Zustand",
+      "Qubits",
+      "Hadamard",
+      "CNOT",
+      "Korrelation",
+      "Superposition"
+    ]
   },
   {
     "id": "yoyo",
