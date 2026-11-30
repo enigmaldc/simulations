@@ -129,7 +129,7 @@ Einheiten werden auf der Seite erläutert.
 Physiktests (Node.js, ohne Installation):
 
 ```powershell
-node --test physics/bloch/model.test.mjs physics/bloch/quantum.test.mjs
+node --test physics/bloch/model.test.mjs physics/bloch/quantum.test.mjs physics/bloch/view.test.mjs
 ```
 
 Das Bloch-Pulslabor zeigt zudem einen mathematischen Rechenweg: komplexe
