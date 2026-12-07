@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Entdecke die Bloch-Kugel: Verändere Polarwinkel und Phase und verbinde den Qubit-Zustand mit seinen Koordinaten.">
+<meta name="theme-color" content="#f5f4ed"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css"><title>Einführung - Bloch-Kugel</title>
+</head>
+<body><div class="wrap">
+<header><a href="../../">← Alle Simulationen</a><span>Physik / Quantenmechanik</span></header>
+<main>
+<div class="intro"><p class="eyebrow">Ein Qubit. Zwei Winkel.</p><h1>Einführung - Bloch-Kugel</h1><p>Verändere die Winkel und entdecke, wie ein Quantenzustand zu einem Punkt auf der Kugel wird.</p></div>
+<div class="workspace">
+<section class="sphere-panel" aria-labelledby="sphere-title">
+<div class="section-head"><h2 id="sphere-title">Dein Zustand im Raum</h2><button id="reset-view">Ansicht zurücksetzen</button></div>
+<svg id="sphere" viewBox="0 0 640 640" role="img" tabindex="0" aria-label="Drehbare Bloch-Kugel. Mit Ziehen oder den Pfeiltasten die Ansicht drehen." aria-describedby="view-help"></svg>
+<p id="view-help" class="hint">Ziehen oder Pfeiltasten: Ansicht drehen. Die Winkel und der Zustand bleiben dabei gleich.</p>
+<div class="legend"><span class="state">● Zustand |ψ⟩</span><span class="theta">θ Polarwinkel</span><span class="phi">φ Azimutwinkel</span></div>
+</section>
+<aside>
+<section class="panel" aria-labelledby="angles-title"><p class="eyebrow">01 / Einstellen</p><h2 id="angles-title">Zwei Winkel genügen</h2>
+<label for="theta">Polarwinkel <span class="theta">θ</span><output id="theta-value" for="theta">60°</output></label>
+<input id="theta" type="range" min="0" max="180" step="1" value="60">
+<p class="hint">Von der positiven z-Achse zum Zustandsvektor: 0° am Nordpol, 180° am Südpol.</p>
+<label for="phi">Azimutwinkel <span class="phi">φ</span><output id="phi-value" for="phi">45°</output></label>
+<input id="phi" type="range" min="0" max="360" step="1" value="45">
+<p class="hint">In der xy-Ebene von +x nach +y gemessen. Im Zustand ist φ die relative Phase.</p>
+<div id="presets" role="group" aria-label="Bekannte Zustände wählen">
+<button data-theta="0" data-phi="0">|0⟩</button><button data-theta="180" data-phi="0">|1⟩</button><button data-theta="90" data-phi="0">|+⟩</button><button data-theta="90" data-phi="180">|−⟩</button><button data-theta="90" data-phi="90">|+i⟩</button><button data-theta="90" data-phi="270">|−i⟩</button>
+</div><p id="pole-note" class="hint" role="status"></p>
+</section>
+<section class="panel" aria-labelledby="state-title"><p class="eyebrow">02 / Verstehen</p><h2 id="state-title">Die Definition</h2>
+<p class="formula">|ψ⟩ = cos(θ/2)|0⟩<br><span class="indent">+ e<sup>iφ</sup> sin(θ/2)|1⟩</span></p>
+<p class="hint">e<sup>iφ</sup> = cos φ + i sin φ, mit i² = −1.</p>
+<div class="live" aria-live="polite" aria-atomic="true"><p id="ket" class="numeric"></p><p id="probabilities"></p></div>
+<p class="hint">Gezeigt werden reine, normierte Qubit-Zustände. Eine globale Phase ändert den Punkt auf der Bloch-Kugel nicht.</p>
+</section>
+</aside>
+</div>
+<section class="panel coordinates" aria-labelledby="coordinates-title"><div><p class="eyebrow">03 / Verbinden</p><h2 id="coordinates-title">Kartesische Koordinaten</h2><p class="hint">Der Bloch-Vektor hat Länge 1: x² + y² + z² = 1.</p></div>
+<div><p>x = sin θ cos φ</p><output id="x-value"></output></div><div><p>y = sin θ sin φ</p><output id="y-value"></output></div><div><p>z = cos θ</p><output id="z-value"></output></div></section>
+<p class="explore">Probiere es aus: Setze θ = 90° und verändere φ. Warum bleiben die Messwahrscheinlichkeiten gleich?</p>
+<noscript><p>Bitte aktiviere JavaScript, um die Kugel und die Winkel interaktiv zu erkunden.</p></noscript>
+</main><footer><span>Vermuten. Experimentieren. Erklären.</span><a href="../bloch/">Weiter zum Qubit-Pulslabor →</a></footer>
+</div><script type="module" src="intro.mjs"></script></body>
+</html>

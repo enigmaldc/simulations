@@ -11,6 +11,7 @@ Eine wachsende Sammlung interaktiver Simulationen für den Unterricht.
 - Spulenparadoxon: https://enigmaldc.github.io/simulations/physics/spool/
 - Rollen auf der schiefen Ebene: https://enigmaldc.github.io/simulations/physics/rolling/
 - KSHBot · PID- und LQR-Labor: https://enigmaldc.github.io/simulations/physics/kshbot/
+- Einführung - Bloch-Kugel: https://enigmaldc.github.io/simulations/physics/bloch-intro/
 - Bloch-Kugel · Qubit-Pulslabor: https://enigmaldc.github.io/simulations/physics/bloch/
 - Verschränkungs-Labor · Zwei Qubits: https://enigmaldc.github.io/simulations/physics/entanglement/
 
@@ -29,6 +30,7 @@ physics/
   spool/index.html         # Spulenparadoxon
   rolling/index.html       # Rollen auf der schiefen Ebene
   kshbot/index.html        # LQR-Regelung eines Balanceroboters
+  bloch-intro/index.html   # Einführung mit Polarwinkeln und Zustandsdefinition
   bloch/index.html         # Qubit-Zustände, Pulsfolgen und Bloch-Kugel
   entanglement/index.html  # Bell-Zustand, CNOT und Messkorrelationen
 mathematics/               # Für spätere Mathematik-Experimente anlegen
@@ -176,4 +178,20 @@ Physiktests (Node.js, ohne Installation):
 
 ```powershell
 node --test physics/entanglement/model.test.cjs
+```
+
+## Einführung - Bloch-Kugel
+
+Die separate Einführung unter `physics/bloch-intro/` zeigt eine grosse, drehbare
+Bloch-Kugel ohne Pulse. θ und φ steuern Winkelbögen, Zustandsdefinition,
+komplexe Amplituden, Messwahrscheinlichkeiten und kartesische Koordinaten.
+Sechs Zustandsvorgaben erleichtern den Einstieg. Ziehen oder Pfeiltasten dreht
+nur die Ansicht; «Ansicht zurücksetzen» stellt die Kamera zurück. An den Polen
+wird die geometrische Unbestimmtheit von φ erklärt. Keine externen Bibliotheken
+und kein Build-Schritt. Das bestehende Pulslabor bleibt separat verfügbar.
+
+Prüfung der Winkeldefinition und Projektion:
+
+```powershell
+node --test physics/bloch-intro/model.test.mjs
 ```
