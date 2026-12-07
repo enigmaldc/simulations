@@ -1,5 +1,22 @@
 [
   {
+    "id": "bloch-intro",
+    "title": "Einführung - Bloch-Kugel",
+    "subject": "Physik",
+    "topic": "Quantenmechanik",
+    "description": "Entdecke die Bloch-Kugel ohne Pulse: Verändere θ und φ und verbinde den Qubit-Zustand mit Winkelbögen, Messwahrscheinlichkeiten und kartesischen Koordinaten.",
+    "path": "physics/bloch-intro/",
+    "icon": "bloch",
+    "tags": [
+      "Qubit",
+      "Bloch-Kugel",
+      "Einführung",
+      "Polarwinkel",
+      "Phase",
+      "Superposition"
+    ]
+  },
+  {
     "id": "bloch",
     "title": "Bloch-Kugel · Qubit-Pulslabor",
     "subject": "Physik",
